@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion</title>
+
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body class="auth-page">
+
+<div class="login-container" x-data="loginForm()">
+
+    <h1>Connexion</h1>
+
+    <form @submit.prevent="login">
+
+        <div>
+            <label for="login">Nom d'utilisateur (login)</label>
+            <input type="text" id="login" x-model="loginValue" required>
+        </div>
+
+        <div>
+            <label for="password">Mot de passe</label>
+            <input type="password" id="password" x-model="password" required>
+        </div>
+
+        <p x-show="errorMessage" x-text="errorMessage"></p>
+
+        <button type="submit" :disabled="loading">
+            <span x-text="loading ? 'Connexion...' : 'Se connecter'"></span>
+        </button>
+
+    </form>
+
+    <p>
+        Pas encore inscrit ? <a href="/register">Créer un compte</a>
+    </p>
+
+</div>
+
+<script>
+    function loginForm() {
+        return {
+            loginValue: '',
+            password: '',
+            errorMessage: '',
+            loading: false,
+
+            async login() {
+                this.errorMessage = '';
+                this.loading = true;
+
+                try {
+                    const response = await fetch('/api/auth/login', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            login: this.loginValue,
+                            password: this.password
+                        })
+                    });
+
+                    const data = await response.json();
+                    if (!response.ok) {
+                        throw new Error(data.message || 'Login ou mot de passe incorrect');
+                    }
+
+                    // Stocker le token JWT
+                    localStorage.setItem('token', data.token);
+
+                    // Rediriger vers les comptes du client
+                    window.location.href = '/accounts';
+
+                } catch (error) {
+                    this.errorMessage = error.message;
+                } finally {
+                    this.loading = false;
+                }
+            }
+        }}
+</script>
+
+</body>
+</html>

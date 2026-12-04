@@ -1,0 +1,123 @@
+
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscription</title>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body class="auth-page">
+<div class="login-container" x-data="registerForm()">
+    <h1>Créer un compte</h1>
+
+    <form @submit.prevent="register">
+
+        <div>
+            <label for="login">Nom d'utilisateur (login)</label>
+            <input id="login" type="text" x-model="login" required>
+        </div>
+
+        <div>
+            <label for="firstName">Prénom</label>
+            <input id="firstName" type="text" x-model="firstName" required>
+        </div>
+
+        <div>
+            <label for="lastName">Nom</label>
+            <input id="lastName" type="text" x-model="lastName" required>
+        </div>
+
+        <div>
+            <label for="password">Mot de passe</label>
+            <input id="password" type="password" x-model="password" required minlength="8">
+        </div>
+
+        <div>
+            <label for="confirmPassword">Confirmer le mot de passe</label>
+            <input id="confirmPassword" type="password"
+                   x-model="confirmPassword" required minlength="8">
+        </div>
+
+        <p x-show="errorMessage" x-text="errorMessage" class="error"></p>
+        <p x-show="successMessage" x-text="successMessage" class="success"></p>
+
+        <button type="submit" :disabled="loading">
+            <span x-show="!loading">S'inscrire</span>
+            <span x-show="loading">Inscription...</span>
+        </button>
+    </form>
+
+    <p>
+        Déjà inscrit ?
+        <a href="/login">Se connecter</a>
+    </p>
+</div>
+
+<script>
+    function registerForm() {
+        return {
+            login: '',
+            firstName: '',
+            lastName: '',
+            password: '',
+            confirmPassword: '',
+            errorMessage: '',
+            successMessage: '',
+            loading: false,
+
+            async register() {
+                this.errorMessage = '';
+                this.successMessage = '';
+
+                if (this.password !== this.confirmPassword) {
+                    this.errorMessage = 'Les mots de passe ne correspondent pas.';
+                    return;
+                }
+
+                if (this.password.length < 8) {
+                    this.errorMessage = 'Le mot de passe doit contenir au moins 8 caractères.';
+                    return;
+                }
+
+                this.loading = true;
+
+                try {
+                    const response = await fetch('/api/auth/register', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            login: this.login,
+                            password: this.password,
+                            firstName: this.firstName,
+                            lastName: this.lastName
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(data.message || "Erreur lors de l'inscription.");
+                    }
+
+                    this.successMessage = 'Compte créé avec succès !';
+
+                    setTimeout(() => {
+                        window.location.href = '/login';
+                    }, 1200);
+
+                } catch (error) {
+                    this.errorMessage = error.message;
+                } finally {
+                    this.loading = false;
+                }
+            }
+        };
+    }
+</script>
+</body>
+</html>

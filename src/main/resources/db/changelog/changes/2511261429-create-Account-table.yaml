@@ -1,0 +1,32 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-account-table
+      author: bank
+      changes:
+        - createTable:
+            tableName: account
+            columns:
+              - column:
+                  name: id_account
+                  type: VARCHAR(30)
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: id_client
+                  type: VARCHAR(30)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: solde
+                  type: REAL
+
+              - column:
+                  name: type_account
+                  type: VARCHAR(30)
+
+              - column:
+                  name: nom_account
+                  type: VARCHAR(30)

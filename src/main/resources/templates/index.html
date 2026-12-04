@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bienvenue</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<main class="welcome-page">
+    <section class="welcome-card">
+        <h1>Bienvenue à la banque</h1>
+        <p class="welcome-text">Connectez-vous ou créez un compte pour accéder à votre espace bancaire.</p>
+
+        <div class="welcome-actions">
+            <a class="welcome-button" href="/login">Se connecter</a>
+            <a class="welcome-button welcome-button-secondary" href="/register">S'inscrire</a>
+        </div>
+        <p class="client-list-link"><a href="/clients">Voir la liste des clients</a></p>
+    </section>
+</main>
+
+</body>
+</html>

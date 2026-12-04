@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mes informations client</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header>
+    <h1>Gestion bancaire</h1>
+    <a href="/index">Accueil</a>
+    <button type="button" onclick="logout()">Déconnexion</button>
+</header>
+<main>
+    <section>
+        <h2>Informations du client connecté</h2>
+        <table>
+            <thead>
+            <tr><th>Prénom</th><th>Nom</th></tr>
+            </thead>
+            <tbody id="clientsList"></tbody>
+        </table>
+        <p class="client-list-link"><a class="welcome-button" href="/accounts">Voir les comptes bancaires</a></p>
+        <p id="message"></p>
+    </section>
+</main>
+<script>
+    function logout() {
+        localStorage.removeItem("token");
+        window.location.href = "/login";
+    }
+
+    async function loadClients() {
+        const token = localStorage.getItem("token");
+        if (!token) {
+            window.location.href = "/login";
+            return;
+        }
+
+        try {
+            const response = await fetch("/api/clients", {
+                headers: { "Authorization": "Bearer " + token }
+            });
+            if (response.status === 401 || response.status === 403) {
+                logout();
+                return;
+            }
+            if (!response.ok) throw new Error("Impossible de récupérer les clients.");
+
+            const clients = await response.json();
+            const list = document.getElementById("clientsList");
+            clients.forEach(client => {
+                const row = document.createElement("tr");
+                [client.firstName, client.lastName].forEach(value => {
+                    const cell = document.createElement("td");
+                    cell.textContent = value ?? "";
+                    row.appendChild(cell);
+                });
+                list.appendChild(row);
+            });
+        } catch (error) {
+            document.getElementById("message").textContent = error.message;
+        }
+    }
+
+    loadClients();
+</script>
+</body>
+</html>

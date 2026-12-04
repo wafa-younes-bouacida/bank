@@ -1,0 +1,24 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001
+      author: wafa
+      changes:
+        - createTable:
+            tableName: client
+            columns:
+              - column:
+                  name: id
+                  type: varchar(26)
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: firstName
+                  type: varchar(30)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: lastName
+                  type: varchar(30)
+                  constraints:
+                    nullable: false

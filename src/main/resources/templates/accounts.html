@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comptes du client</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<header>
+    <h1>Gestion bancaire</h1>
+    <a href="/clients">Retour à la liste des clients</a>
+    <button type="button" onclick="logout()">Déconnexion</button>
+</header>
+
+<main>
+
+    <section>
+        <h2>Liste des comptes</h2>
+
+        <table>
+            <thead>
+            <tr>
+                <th>Nom du compte</th>
+                <th>Type</th>
+                <th>Solde</th>
+            </tr>
+            </thead>
+
+            <tbody id="accountsList">
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <a id="createAccountLink" href="/creation-compte/current">
+            Créer un autre compte bancaire
+        </a>
+    </section>
+
+</main>
+
+<p id="message"></p>
+
+<script th:inline="javascript">
+
+    function logout() {
+        localStorage.removeItem("token");
+        window.location.href = "/login";
+    }
+
+    async function loadData() {
+
+        try {
+            const token = localStorage.getItem("token");
+            if (!token) {
+                window.location.href = "/login";
+                return;
+            }
+
+            const accountResponse = await fetch("/api/Account", {
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            });
+
+            if (!accountResponse.ok) {
+                if (accountResponse.status === 401 || accountResponse.status === 403) {
+                    localStorage.removeItem("token");
+                    window.location.href = "/login";
+                    return;
+                }
+                throw new Error("Impossible de recuperer les comptes");
+            }
+
+            const accounts = await accountResponse.json();
+
+            const list = document.getElementById("accountsList");
+            list.innerHTML = "";
+
+            if (accounts.length === 0) {
+                const row = document.createElement("tr");
+                const cell = document.createElement("td");
+
+                cell.colSpan = 3;
+                cell.textContent = "Aucun compte enregistré.";
+
+                row.appendChild(cell);
+                list.appendChild(row);
+            }
+
+            accounts.forEach(account => {
+
+                const row = document.createElement("tr");
+
+                [
+                    account.nomC,
+                    account.typeCompte,
+                    account.solde
+                ].forEach(value => {
+
+                    const cell = document.createElement("td");
+                    cell.textContent = value ?? "";
+                    row.appendChild(cell);
+
+                });
+
+                list.appendChild(row);
+
+            });
+
+        } catch (error) {
+            document.getElementById("message").textContent = error.message;
+        }
+    }
+
+    loadData();
+
+</script>
+
+</body>
+</html>
