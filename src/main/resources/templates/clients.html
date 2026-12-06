@@ -10,6 +10,7 @@
 <header>
     <h1>Gestion bancaire</h1>
     <a href="/index">Accueil</a>
+    <a href="/actions">Cours de Bourse</a>
     <button type="button" onclick="logout()">Déconnexion</button>
 </header>
 <main>
@@ -26,8 +27,13 @@
     </section>
 </main>
 <script>
-    function logout() {
+    async function logout() {
         localStorage.removeItem("token");
+        try {
+            await fetch("/api/auth/logout", { method: "POST" });
+        } catch (error) {
+            // Continue vers la page de connexion même si la requête échoue.
+        }
         window.location.href = "/login";
     }
 

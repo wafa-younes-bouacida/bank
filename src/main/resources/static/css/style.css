@@ -181,6 +181,10 @@ button:hover {
     gap: 14px;
 }
 
+#welcomeActions[hidden] {
+    display: none;
+}
+
 .client-list-link {
     margin-top: 24px;
     font-size: 14px;

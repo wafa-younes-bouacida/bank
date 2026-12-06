@@ -46,17 +46,26 @@ public class SecurityConfiguration {
                                 "/creation-compte/**",
                                 "/index",
                                 "/clients",
-                                "/css/**"
+                                "/css/**",
+                                "/swagger-ui.html",
+                                "/swagger-ui/**",
+                                "/v3/api-docs/**"
                         ).permitAll()
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(exceptions -> exceptions
-                        .authenticationEntryPoint((request, response, exception) -> writeError(
-                                response,
-                                HttpStatus.UNAUTHORIZED,
-                                "Unauthorized",
-                                "Authentification requise"
-                        ))
+                        .authenticationEntryPoint((request, response, exception) -> {
+                            if ((request.getContextPath() + "/actions").equals(request.getRequestURI())) {
+                                response.sendRedirect(request.getContextPath() + "/login");
+                                return;
+                            }
+                            writeError(
+                                    response,
+                                    HttpStatus.UNAUTHORIZED,
+                                    "Unauthorized",
+                                    "Authentification requise"
+                            );
+                        })
                         .accessDeniedHandler((request, response, exception) -> writeError(
                                 response,
                                 HttpStatus.FORBIDDEN,

@@ -49,8 +49,13 @@
 
 <script th:inline="javascript">
 
-    function logout() {
+    async function logout() {
         localStorage.removeItem("token");
+        try {
+            await fetch("/api/auth/logout", { method: "POST" });
+        } catch (error) {
+            // Continue vers la page de connexion même si la requête échoue.
+        }
         window.location.href = "/login";
     }
 

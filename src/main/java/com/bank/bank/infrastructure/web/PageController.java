@@ -23,6 +23,11 @@ public class PageController {
         return "clients";
     }
 
+    @GetMapping("/actions")
+    public String actionsPage() {
+        return "actions";
+    }
+
     @GetMapping("/creation-compte/{id}")
     public String creationComptePage(@PathVariable String id, Model model) {
         model.addAttribute("clientId", id);
