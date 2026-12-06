@@ -1,0 +1,34 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-action-table
+      author: bank
+      changes:
+        - createTable:
+            tableName: action
+            columns:
+              - column:
+                  name: id
+                  type: VARCHAR(30)
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: nom
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: symbole
+                  type: VARCHAR(15)
+                  constraints:
+                    nullable: false
+                    unique: true
+
+              - column:
+                  name: prix
+                  type: DECIMAL(19,6)
+                  constraints:
+                    nullable: false
+                    checkConstraint: prix > 0

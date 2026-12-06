@@ -1,0 +1,8 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-action-price-check
+      author: bank
+      changes:
+        - sql:
+            dbms: postgresql
+            sql: ALTER TABLE action ADD CONSTRAINT chk_action_prix_positive CHECK (prix > 0)

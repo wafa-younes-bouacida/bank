@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cours de Bourse</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body>
+<header>
+    <h1>Cours de Bourse</h1>
+    <a href="/clients">Retour à mon espace</a>
+    <button type="button" onclick="logout()">Déconnexion</button>
+</header>
+<main x-data="actionsPage()" x-init="loadActions()">
+    <section>
+        <h2>Actions disponibles</h2>
+
+        <p x-show="loading">Chargement des cours...</p>
+        <p x-show="errorMessage" x-text="errorMessage" class="error"></p>
+
+        <table x-show="!loading && !errorMessage">
+            <thead>
+            <tr>
+                <th>Nom</th>
+                <th>Symbole</th>
+                <th>Cours</th>
+            </tr>
+            </thead>
+            <tbody>
+            <template x-for="action in actions" :key="action.id">
+                <tr>
+                    <td x-text="action.nom"></td>
+                    <td x-text="action.symbole"></td>
+                    <td x-text="action.prix"></td>
+                </tr>
+            </template>
+            <tr x-show="actions.length === 0">
+                <td colspan="3">Aucune action enregistrée.</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+<script>
+    async function logout() {
+        localStorage.removeItem("token");
+        try {
+            await fetch("/api/auth/logout", { method: "POST" });
+        } catch (error) {
+            // Continue vers la page de connexion même si la requête échoue.
+        }
+        window.location.href = "/login";
+    }
+
+    function actionsPage() {
+        return {
+            actions: [],
+            loading: true,
+            errorMessage: "",
+
+            async loadActions() {
+                const token = localStorage.getItem("token");
+                if (!token) {
+                    window.location.href = "/login";
+                    return;
+                }
+
+                try {
+                    const response = await fetch("/api/actions", {
+                        headers: {
+                            "Authorization": "Bearer " + token
+                        }
+                    });
+
+                    if (response.status === 401 || response.status === 403) {
+                        logout();
+                        return;
+                    }
+                    if (!response.ok) {
+                        throw new Error("Impossible de récupérer les cours de Bourse.");
+                    }
+
+                    this.actions = await response.json();
+                } catch (error) {
+                    this.errorMessage = error.message;
+                } finally {
+                    this.loading = false;
+                }
+            }
+        };
+    }
+</script>
+</body>
+</html>

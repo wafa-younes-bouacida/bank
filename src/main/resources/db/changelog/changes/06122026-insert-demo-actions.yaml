@@ -1,0 +1,15 @@
+databaseChangeLog:
+  - changeSet:
+      id: insert-demo-actions
+      author: bank
+      changes:
+        - sql:
+            dbms: postgresql
+            sql: >-
+              INSERT INTO action (id, nom, symbole, prix) VALUES
+              ('DEMO-AAPL-001', 'Apple (DEMO)', 'AAPL', 189.500000),
+              ('DEMO-MSFT-001', 'Microsoft (DEMO)', 'MSFT', 420.250000),
+              ('DEMO-GOOG-001', 'Google (DEMO)', 'GOOGL', 175.750000),
+              ('DEMO-AMZN-001', 'Amazon (DEMO)', 'AMZN', 185.300000),
+              ('DEMO-TSLA-001', 'Tesla (DEMO)', 'TSLA', 250.800000)
+              ON CONFLICT DO NOTHING
